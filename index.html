@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Park SunYu</title>
+  <link rel="icon" type="image/png" href="assets/logo-s.png" />
+  <link rel="apple-touch-icon" href="assets/logo-s.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261213i" />
+</head>
+<body>
+  <!-- 상단 헤더 (PC 100px / Mobile 75px) -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <button class="logo-btn" id="logoBtn" type="button" aria-label="소개 페이지로 이동">
+        <img src="assets/logo-s.png" alt="Park Sunyu 로고" class="logo-img" />
+      </button>
+
+      <!-- PC 중앙 카테고리 필터 -->
+      <nav class="pc-filters" id="pcFilters" aria-label="작업 분류"></nav>
+
+      <!-- 우측 액션 영역: 닫기 또는 모바일 EXPLORE/INDEX 전환 -->
+      <div class="header-right" id="headerRight">
+        <button class="pill-btn mobile-only" id="mobileModeBtn" type="button">EXPLORE</button>
+        <button class="pill-btn hidden" id="closeViewBtn" type="button">닫기 ×</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 모바일 인덱스 전용 카테고리 필터 바 -->
+  <nav class="mobile-filters hidden" id="mobileFilters" aria-label="모바일 작업 분류"></nav>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="main-wrap" id="mainWrap">
+    <!-- 1. 작업 갤러리 뷰 -->
+    <section class="view-section" id="viewWork" aria-label="작업 목록">
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- 2. 작품 상세 부드러운 오버레이 뷰 -->
+    <section class="detail-drawer" id="viewDetail" aria-label="작품 상세" aria-hidden="true">
+      <div class="detail-drawer-inner">
+        <div class="detail-layout" id="detailLayout">
+          <div class="detail-media-wrap" id="detailMediaWrap"></div>
+          <div class="detail-info">
+            <div class="detail-header">
+              <p class="detail-eyebrow" id="detailEyebrow"></p>
+              <h1 class="detail-title" id="detailTitle"></h1>
+            </div>
+
+            <div class="meta-block">
+              <span class="meta-pill">작업 분야</span>
+              <p class="meta-value" id="detailField"></p>
+            </div>
+
+            <div class="meta-block">
+              <span class="meta-pill">사용 툴</span>
+              <p class="meta-value" id="detailTools"></p>
+            </div>
+
+            <div class="meta-block">
+              <span class="meta-pill">작업 내용</span>
+              <p class="meta-value" id="detailDesc"></p>
+            </div>
+
+            <div class="meta-block">
+              <span class="meta-pill">인스타그램</span>
+              <a class="meta-link" id="detailIgLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+
+            <div class="detail-nav">
+              <button class="pill-btn" id="prevWorkBtn" type="button">이전 작품</button>
+              <button class="pill-btn" id="nextWorkBtn" type="button">다음 작품</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="footer-copy-en">© 2026 Park Sunyu. All rights reserved.</p>
+          <p class="footer-copy-ko">
+            본 포트폴리오에 수록된 모든 작업물의 저작권은 박선유에게 있으며, 무단 복제·배포 및 상업적 이용을 금합니다.
+          </p>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 3. 소개 (About Me) 슬라이드 뷰 -->
+    <section class="about-drawer" id="viewAbout" aria-label="소개" aria-hidden="true">
+      <div class="about-drawer-inner">
+        <div class="about-layout">
+          <h1 class="about-catchphrase">나만의 세계를 만들어 가는 중...</h1>
+
+          <div class="about-split">
+            <div class="about-profile-wrap">
+              <img src="assets/profile-nobg.png" alt="박선유 프로필 일러스트" class="about-profile-img" />
+            </div>
+
+            <div class="about-info">
+              <div class="meta-block">
+                <span class="meta-pill">ABOUT</span>
+                <p class="meta-value about-bio">
+                  시각미디어디자인을 전공하며 그래픽, 일러스트, 3D, 사진과 영상까지 다양한 매체를 작업하는 박선유입니다.
+                  제가 생각한 장면을 마음에 들 때까지 차분하게, 그러나 집요하게 끝까지 완성해 내는 과정을 좋아합니다.
+                  여기는 제가 하나씩 쌓아 올린 작업들이 계속해서 업데이트되는 기록보관소입니다.
+                </p>
+              </div>
+
+              <div class="meta-block">
+                <span class="meta-pill">WORK</span>
+                <p class="meta-value">그래픽 디자인 · 일러스트레이션 · 사진 · 영상</p>
+              </div>
+
+              <div class="meta-block">
+                <span class="meta-pill">TOOL</span>
+                <p class="meta-value">Adobe Illustrator · Photoshop · Premiere Pro · Clip Studio Paint · Figma · ProCreate</p>
+              </div>
+
+              <div class="meta-block">
+                <span class="meta-pill">INSTAGRAM</span>
+                <p class="meta-links-group">
+                  <a class="meta-link" href="https://www.instagram.com/maris_design357/" target="_blank" rel="noopener noreferrer">@maris_design357 (디자인·과제)</a>
+                  <span class="link-sep">·</span>
+                  <a class="meta-link" href="https://www.instagram.com/s._grim357/" target="_blank" rel="noopener noreferrer">@s._grim357 (일러스트)</a>
+                  <br />
+                  <a class="meta-link" href="https://www.instagram.com/maris._yu03/" target="_blank" rel="noopener noreferrer">@maris._yu03 (일상·풍경)</a>
+                </p>
+              </div>
+
+              <div class="meta-block">
+                <span class="meta-pill">E-MAIL</span>
+                <button class="email-copy-btn" type="button" data-copy-email="sunyupark0507@gmail.com">
+                  sunyupark0507@gmail.com
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="footer-copy-en">© 2026 Park Sunyu. All rights reserved.</p>
+          <p class="footer-copy-ko">
+            본 포트폴리오에 수록된 모든 작업물의 저작권은 박선유에게 있으며, 무단 복제·배포 및 상업적 이용을 금합니다.
+          </p>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- 모든 페이지 공통 푸터 -->
+  <footer class="site-footer" id="siteFooter">
+    <div class="footer-inner">
+      <p class="footer-copy-en">© 2026 Park Sunyu. All rights reserved.</p>
+      <p class="footer-copy-ko">
+        본 포트폴리오에 수록된 모든 작업물의 저작권은 박선유에게 있으며, 무단 복제·배포 및 상업적 이용을 금합니다.
+      </p>
+    </div>
+  </footer>
+
+  <!-- 이메일 복사 토스트 -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">이메일 주소가 복사되었습니다.</div>
+
+  <script src="data.js?v=20261213l"></script>
+  <script src="app.js?v=20261213l"></script>
+</body>
+</html>
