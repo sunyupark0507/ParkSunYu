@@ -58,10 +58,6 @@ a {
   display: none !important;
 }
 
-.mobile-only {
-  display: none;
-}
-
 .mobile-br {
   display: none;
 }
@@ -380,18 +376,6 @@ a {
   font-size: 12px;
   font-weight: 400;
   color: var(--subtle);
-}
-
-.gallery-grid.mobile-curated {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.mobile-pair-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
 }
 
 /* =========================================
@@ -748,10 +732,6 @@ a {
 
   .pc-filters {
     display: none;
-  }
-
-  .mobile-only {
-    display: inline-flex;
   }
 
   .mobile-br {

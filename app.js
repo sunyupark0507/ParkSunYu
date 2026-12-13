@@ -445,7 +445,6 @@ const state = {
   shuffledByCat: {},
   category: "All",
   view: "work", // "work" | "detail" | "about"
-  mobileMode: "explore", // "explore" | "index"
   activeWorkId: null,
 };
 
@@ -462,7 +461,6 @@ const els = {
   logoBtn: document.getElementById("logoBtn"),
   pcFilters: document.getElementById("pcFilters"),
   mobileFilters: document.getElementById("mobileFilters"),
-  mobileModeBtn: document.getElementById("mobileModeBtn"),
   closeViewBtn: document.getElementById("closeViewBtn"),
   viewWork: document.getElementById("viewWork"),
   viewDetail: document.getElementById("viewDetail"),
@@ -784,10 +782,7 @@ function createCardElement(work, customAspect) {
     mediaHtml = `<img class="${mediaClass}" src="${encodedSrc}" alt="${work.title}" loading="lazy" decoding="async" />`;
   }
 
-  const subText =
-    isMobile() && state.mobileMode === "index"
-      ? work.ig
-      : `#${work.category}  ${work.ig}`;
+  const subText = isMobile() ? work.ig : `#${work.category}  ${work.ig}`;
 
   card.innerHTML = `
     <div class="thumb-box ${work.isTransparent ? "is-transparent" : ""}" style="${thumbBoxStyle}">
@@ -841,28 +836,6 @@ function estimateCardHeight(work) {
 function renderGallery() {
   const grid = els.galleryGrid;
   grid.innerHTML = "";
-  grid.classList.remove("mobile-curated");
-
-  // Mobile EXPLORE curated layout matching Figma "모바일 - 메인 (일부 선별)"
-  if (isMobile() && state.mobileMode === "explore") {
-    grid.classList.add("mobile-curated");
-    const featured = state.works.filter((w) => w.featured);
-    const list = featured.length >= 5 ? featured.slice(0, 5) : state.works.slice(0, 5);
-
-    if (list[0]) grid.appendChild(createCardElement(list[0], "351 / 265"));
-    if (list[1]) grid.appendChild(createCardElement(list[1], "351 / 200"));
-
-    if (list[2] || list[3]) {
-      const pair = document.createElement("div");
-      pair.className = "mobile-pair-row";
-      if (list[2]) pair.appendChild(createCardElement(list[2], "167 / 190"));
-      if (list[3]) pair.appendChild(createCardElement(list[3], "167 / 190"));
-      grid.appendChild(pair);
-    }
-
-    if (list[4]) grid.appendChild(createCardElement(list[4], "351 / 360"));
-    return;
-  }
 
   const items = getFilteredWorks();
   const colCount = window.innerWidth <= 768 ? 2 : window.innerWidth <= 1200 ? 3 : 4;
@@ -899,11 +872,7 @@ function updateChrome() {
   els.pcFilters.classList.toggle("hidden", !inWork);
   els.closeViewBtn.classList.toggle("hidden", inWork);
 
-  const showMobileMode = inWork && isMobile();
-  els.mobileModeBtn.classList.toggle("hidden", !showMobileMode);
-  els.mobileModeBtn.textContent = state.mobileMode === "explore" ? "INDEX" : "EXPLORE";
-
-  const showMobileFilters = inWork && isMobile() && state.mobileMode === "index";
+  const showMobileFilters = inWork && isMobile();
   els.mobileFilters.classList.toggle("hidden", !showMobileFilters);
   if (inWork) requestAnimationFrame(() => updateFilterIndicator(true));
 }
@@ -1012,13 +981,6 @@ els.logoBtn.addEventListener("click", () => {
 });
 
 els.closeViewBtn.addEventListener("click", openWorkView);
-
-els.mobileModeBtn.addEventListener("click", () => {
-  state.mobileMode = state.mobileMode === "explore" ? "index" : "explore";
-  updateChrome();
-  renderGallery();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
 
 els.prevWorkBtn.addEventListener("click", () => stepDetail(-1));
 els.nextWorkBtn.addEventListener("click", () => stepDetail(1));
