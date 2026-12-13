@@ -684,10 +684,6 @@ function updateActiveFilterPills() {
 }
 
 function switchCategoryTab(nextCat) {
-  const prevIdx = FILTER_CATS.indexOf(state.category);
-  const nextIdx = FILTER_CATS.indexOf(nextCat);
-  const dir = nextIdx > prevIdx ? 1 : nextIdx < prevIdx ? -1 : 0;
-
   state.category = nextCat;
   getFilteredWorks(true);
   updateActiveFilterPills();
@@ -703,21 +699,13 @@ function switchCategoryTab(nextCat) {
     "tab-in-prep-up"
   );
 
-  const outClass = dir > 0 ? "tab-out-left" : dir < 0 ? "tab-out-right" : "tab-out-fade";
-  const prepClass = dir > 0 ? "tab-in-prep-right" : dir < 0 ? "tab-in-prep-left" : "tab-in-prep-up";
-
-  grid.classList.add(outClass);
+  grid.classList.add("tab-out-fade");
 
   tabSwitchTimer = setTimeout(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    renderGallery();
-    grid.classList.remove(outClass);
-    grid.classList.add(prepClass);
-    void grid.offsetWidth;
-    requestAnimationFrame(() => {
-      grid.classList.remove(prepClass);
-    });
-  }, 230);
+    window.scrollTo(0, 0);
+    grid.classList.remove("tab-out-fade");
+    renderGallery(true);
+  }, 200);
 }
 
 function renderFilters() {
@@ -833,7 +821,58 @@ function estimateCardHeight(work) {
   return (338 * h) / w + 92;
 }
 
-function renderGallery() {
+let cardRevealObserver = null;
+
+function revealCardBatch(cards) {
+  cards.sort((a, b) => Number(a.dataset.revealIdx || 0) - Number(b.dataset.revealIdx || 0));
+  cards.forEach((card, idx) => {
+    const delayMs = Math.min(idx, 14) * 48;
+    card.style.setProperty("--reveal-delay", `${delayMs}ms`);
+    card.classList.remove("card-pending");
+    card.classList.add("card-entering");
+    card.addEventListener(
+      "animationend",
+      () => {
+        card.classList.remove("card-entering");
+        card.style.removeProperty("--reveal-delay");
+      },
+      { once: true }
+    );
+  });
+}
+
+function setupCardReveal(cards) {
+  if (cardRevealObserver) {
+    cardRevealObserver.disconnect();
+    cardRevealObserver = null;
+  }
+
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced || typeof IntersectionObserver === "undefined") {
+    cards.forEach((card) => card.classList.remove("card-pending"));
+    return;
+  }
+
+  cardRevealObserver = new IntersectionObserver(
+    (entries) => {
+      const visibleCards = [];
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          visibleCards.push(entry.target);
+          cardRevealObserver.unobserve(entry.target);
+        }
+      });
+      if (visibleCards.length > 0) {
+        revealCardBatch(visibleCards);
+      }
+    },
+    { threshold: 0.04, rootMargin: "0px 0px 40px 0px" }
+  );
+
+  cards.forEach((card) => cardRevealObserver.observe(card));
+}
+
+function renderGallery(animate = true) {
   const grid = els.galleryGrid;
   grid.innerHTML = "";
 
@@ -847,15 +886,27 @@ function renderGallery() {
     return col;
   });
 
+  const createdCards = [];
+
   // Always place each shuffled card into the currently shortest column for balanced heights
-  items.forEach((work) => {
+  items.forEach((work, idx) => {
     let bestCol = 0;
     for (let c = 1; c < colCount; c++) {
       if (colHeights[c] < colHeights[bestCol]) bestCol = c;
     }
-    cols[bestCol].appendChild(createCardElement(work));
+    const card = createCardElement(work);
+    if (animate) {
+      card.dataset.revealIdx = String(idx);
+      card.classList.add("card-pending");
+      createdCards.push(card);
+    }
+    cols[bestCol].appendChild(card);
     colHeights[bestCol] += estimateCardHeight(work);
   });
+
+  if (animate && createdCards.length > 0) {
+    requestAnimationFrame(() => setupCardReveal(createdCards));
+  }
 }
 
 function updateChrome() {
@@ -1013,7 +1064,7 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     updateChrome();
     updateFilterIndicator(true);
-    if (state.view === "work") renderGallery();
+    if (state.view === "work") renderGallery(false);
   }, 150);
 });
 

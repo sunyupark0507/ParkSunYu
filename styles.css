@@ -307,6 +307,39 @@ a {
   box-shadow: 0 22px 46px rgba(28, 34, 48, 0.14), 0 8px 18px rgba(28, 34, 48, 0.06);
 }
 
+.work-card.card-pending {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.982);
+  pointer-events: none;
+}
+
+.work-card.card-entering {
+  animation: cardCascadeUp 0.66s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+}
+
+@keyframes cardCascadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card.card-pending {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .work-card.card-entering {
+    animation: none;
+  }
+}
+
 .thumb-box {
   position: relative;
   width: 100%;
