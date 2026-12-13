@@ -280,15 +280,6 @@ window.WORKS_MANIFEST = [
     },
     {
         "folder":  "학교 작업 모음",
-        "file":  "북커버 리디자인 표지.png",
-        "src":  "학교 작업 모음/북커버 리디자인 표지.png",
-        "category":  "Assignment",
-        "ig":  "@maris_design357",
-        "igUrl":  "https://www.instagram.com/maris_design357/",
-        "type":  "image"
-    },
-    {
-        "folder":  "학교 작업 모음",
         "file":  "북커버 리디자인.png",
         "src":  "학교 작업 모음/북커버 리디자인.png",
         "category":  "Assignment",
