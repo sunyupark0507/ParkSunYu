@@ -443,7 +443,7 @@ const FALLBACK_CROPS = [
 const state = {
   works: [],
   shuffledByCat: {},
-  category: "Assignment",
+  category: "All",
   view: "work", // "work" | "detail" | "about"
   mobileMode: "explore", // "explore" | "index"
   activeWorkId: null,
