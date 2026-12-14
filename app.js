@@ -331,7 +331,7 @@ const FIGMA_PC_CROPS = [
   },
   {
     match: "20240325_111048.jpg",
-    title: "사진 스터디 2024",
+    title: "안녕하세요 프로젝트",
     year: "2024",
     field: "타이포그래피 · 입체 조형 사진",
     tools: "Camera, Adobe Illustrator",
@@ -442,25 +442,15 @@ const FALLBACK_CROPS = [
 
 const state = {
   works: [],
-  shuffledByCat: {},
   category: "All",
   view: "work", // "work" | "detail" | "about"
   activeWorkId: null,
 };
 
-function shuffleCopy(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 const els = {
   logoBtn: document.getElementById("logoBtn"),
   pcFilters: document.getElementById("pcFilters"),
-  mobileFilters: document.getElementById("mobileFilters"),
+  headerRight: document.getElementById("headerRight"),
   closeViewBtn: document.getElementById("closeViewBtn"),
   viewWork: document.getElementById("viewWork"),
   viewDetail: document.getElementById("viewDetail"),
@@ -557,7 +547,50 @@ const THUMB_OVERRIDES = {
     zoom: 1.0,
     origin: "50% 0%",
   },
+  "개인 작업 모음/video/둥실레밍.mp4": {
+    src: "assets/posters/personal-leming.png",
+    ar: "338 / 240",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "개인 작업 모음/video/미쿠.mp4": {
+    src: "assets/posters/personal-miku.png",
+    ar: "338 / 240",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "개인 작업 모음/video/화비설휘 리메이크.mp4": {
+    src: "assets/posters/personal-hwabi.png",
+    ar: "338 / 260",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "개인 작업 모음/video/훈민정음.mp4": {
+    src: "assets/posters/personal-hunmin.png",
+    ar: "338 / 260",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
 };
+
+function extractSortTime(filename, yearStr) {
+  const base = String(filename || "").replace(/\.[^.]+$/, "");
+  const dtMatch = base.match(/^(20\d{2})(\d{2})(\d{2})(?:_(\d{2})(\d{2})(\d{2}))?/);
+  if (dtMatch) {
+    const y = Number(dtMatch[1]);
+    const mo = Math.max(1, Math.min(12, Number(dtMatch[2]))) - 1;
+    const d = Math.max(1, Math.min(31, Number(dtMatch[3])));
+    const hh = Number(dtMatch[4] || 0);
+    const mm = Number(dtMatch[5] || 0);
+    const ss = Number(dtMatch[6] || 0);
+    return Date.UTC(y, mo, d, hh, mm, ss);
+  }
+  if (/^\d{13}$/.test(base)) {
+    return Number(base);
+  }
+  const yNum = Number(yearStr) || 2024;
+  return Date.UTC(yNum, 6, 1);
+}
 
 function enrichWork(raw, idx, figmaCropsMap) {
   const preset = FIGMA_PC_CROPS.find((m) => raw.file.includes(m.match));
@@ -603,15 +636,19 @@ function enrichWork(raw, idx, figmaCropsMap) {
 
   const overrideSrc = TRANSPARENT_OVERRIDES[raw.src] || null;
   const thumbOverride = THUMB_OVERRIDES[raw.src] || null;
+  const year = figmaEntry?.year || preset?.year || (raw.file.match(/202[0-6]/)?.[0] || "2025");
 
   return {
     id: `w-${idx}`,
     ...raw,
     displaySrc: overrideSrc || raw.src,
     thumbSrc: thumbOverride ? thumbOverride.src : (overrideSrc || raw.src),
+    hasCustomThumb: Boolean(thumbOverride),
     isTransparent: Boolean(overrideSrc),
     title,
-    year: figmaEntry?.year || preset?.year || (raw.file.match(/202[0-6]/)?.[0] || "2025"),
+    year,
+    sortYear: Number(year) || 0,
+    sortTime: extractSortTime(raw.file, year),
     field: figmaEntry?.field || preset?.field || defaultFields[raw.category],
     tools: figmaEntry?.tools || preset?.tools || defaultTools[raw.category],
     desc: figmaEntry?.desc || preset?.desc || defaultDescs[raw.category],
@@ -631,13 +668,9 @@ function isMobile() {
   return window.innerWidth <= 768;
 }
 
-function getFilteredWorks(forceReshuffle = false) {
+function getFilteredWorks() {
   const cat = state.category;
-  if (forceReshuffle || !state.shuffledByCat[cat]) {
-    const base = cat === "All" ? state.works : state.works.filter((w) => w.category === cat);
-    state.shuffledByCat[cat] = shuffleCopy(base);
-  }
-  return state.shuffledByCat[cat];
+  return cat === "All" ? state.works : state.works.filter((w) => w.category === cat);
 }
 
 function getCategoryCounts() {
@@ -669,23 +702,26 @@ function updateFilterIndicator(immediate = false) {
   }
 }
 
+function formatFilterLabel(cat, count, isActive) {
+  if (isMobile()) {
+    return isActive ? `${cat} (${count})` : cat;
+  }
+  return `${cat} (${count})`;
+}
+
 function updateActiveFilterPills() {
   const counts = getCategoryCounts();
   els.pcFilters.querySelectorAll(".filter-pill").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.cat === state.category);
-  });
-  els.mobileFilters.querySelectorAll(".filter-pill").forEach((btn) => {
     const cat = btn.dataset.cat;
     const isActive = cat === state.category;
     btn.classList.toggle("active", isActive);
-    btn.textContent = isActive ? `${cat} (${counts[cat]})` : cat;
+    btn.textContent = formatFilterLabel(cat, counts[cat], isActive);
   });
   updateFilterIndicator(false);
 }
 
 function switchCategoryTab(nextCat) {
   state.category = nextCat;
-  getFilteredWorks(true);
   updateActiveFilterPills();
 
   const grid = els.galleryGrid;
@@ -716,18 +752,11 @@ function renderFilters() {
     FILTER_CATS.map(
       (cat) => `
       <button class="filter-pill ${state.category === cat ? "active" : ""}" data-cat="${cat}" type="button">
-        ${cat} (${counts[cat]})
+        ${formatFilterLabel(cat, counts[cat], state.category === cat)}
       </button>`
     ).join("");
 
-  els.mobileFilters.innerHTML = FILTER_CATS.map(
-    (cat) => `
-      <button class="filter-pill ${state.category === cat ? "active" : ""}" data-cat="${cat}" type="button">
-        ${state.category === cat ? `${cat} (${counts[cat]})` : cat}
-      </button>`
-  ).join("");
-
-  document.querySelectorAll(".filter-pill").forEach((btn) => {
+  els.pcFilters.querySelectorAll(".filter-pill").forEach((btn) => {
     btn.addEventListener("click", () => switchCategoryTab(btn.dataset.cat));
   });
 
@@ -755,9 +784,12 @@ function createCardElement(work, customAspect) {
 
   const isGif = work.file.toLowerCase().endsWith(".gif");
 
-  // Video cards use #t=1 with HTTP Range support; GIF cards render frozen first frame on canvas
+  // Video cards with custom thumbnails render crisp poster images; others use #t=1 video preview
   let mediaHtml;
-  if (work.type === "video") {
+  if (work.type === "video" && work.hasCustomThumb) {
+    mediaHtml = `<img class="${mediaClass}" src="${encodedSrc}" alt="${work.title}" loading="lazy" decoding="async" />
+         <span class="video-badge">VIDEO</span>`;
+  } else if (work.type === "video") {
     mediaHtml = `<video class="${mediaClass}" src="${encodedSrc}#t=1" muted loop playsinline preload="metadata"></video>
          <span class="video-badge">VIDEO</span>`;
   } else if (work.detailVideo) {
@@ -804,7 +836,7 @@ function createCardElement(work, customAspect) {
           vid.currentTime = 1;
         }
       });
-      card.addEventListener("mouseenter", () => vid.play().catch(() => {}));
+      card.addEventListener("mouseenter", () => vid.play().catch(() => { }));
       card.addEventListener("mouseleave", () => vid.pause());
     }
   }
@@ -914,6 +946,8 @@ function updateChrome() {
   const inDetail = state.view === "detail";
   const inAbout = state.view === "about";
 
+  document.documentElement.classList.toggle("overlay-open", !inWork);
+
   els.viewDetail.classList.toggle("is-open", inDetail);
   els.viewDetail.setAttribute("aria-hidden", String(!inDetail));
 
@@ -922,9 +956,10 @@ function updateChrome() {
 
   els.pcFilters.classList.toggle("hidden", !inWork);
   els.closeViewBtn.classList.toggle("hidden", inWork);
+  if (els.headerRight) {
+    els.headerRight.classList.toggle("hidden", inWork && isMobile());
+  }
 
-  const showMobileFilters = inWork && isMobile();
-  els.mobileFilters.classList.toggle("hidden", !showMobileFilters);
   if (inWork) requestAnimationFrame(() => updateFilterIndicator(true));
 }
 
@@ -970,12 +1005,16 @@ function openAboutView() {
 function populateDetailContent(work) {
   stopDetailMedia(true);
   const encodedSrc = (work.displaySrc || work.src).split("/").map(encodeURIComponent).join("/");
+  const encodedThumb = work.hasCustomThumb
+    ? work.thumbSrc.split("/").map(encodeURIComponent).join("/")
+    : "";
   els.detailMediaWrap.classList.toggle("is-transparent", Boolean(work.isTransparent));
   if (work.detailVideo) {
     const encodedVid = work.detailVideo.split("/").map(encodeURIComponent).join("/");
     els.detailMediaWrap.innerHTML = `<video src="${encodedVid}" poster="${encodedSrc}" controls autoplay muted loop playsinline></video>`;
   } else if (work.type === "video") {
-    els.detailMediaWrap.innerHTML = `<video src="${encodedSrc}" controls autoplay muted loop playsinline></video>`;
+    const posterAttr = encodedThumb ? ` poster="${encodedThumb}"` : "";
+    els.detailMediaWrap.innerHTML = `<video src="${encodedSrc}"${posterAttr} controls autoplay muted loop playsinline></video>`;
   } else {
     els.detailMediaWrap.innerHTML = `<img src="${encodedSrc}" alt="${work.title}" />`;
   }
@@ -1062,6 +1101,7 @@ let resizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    updateActiveFilterPills();
     updateChrome();
     updateFilterIndicator(true);
     if (state.view === "work") renderGallery(false);
@@ -1088,7 +1128,11 @@ async function init() {
       : rawList;
 
     const enriched = filteredRaw.map((item, idx) => enrichWork(item, idx, figmaCropsMap || {}));
-    enriched.sort((a, b) => a.order - b.order);
+    enriched.sort((a, b) => {
+      if (b.sortYear !== a.sortYear) return b.sortYear - a.sortYear;
+      if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+      return a.order - b.order;
+    });
     state.works = enriched;
     renderFilters();
     renderGallery();

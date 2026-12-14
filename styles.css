@@ -26,6 +26,12 @@ html {
   scrollbar-gutter: stable;
 }
 
+html.overlay-open,
+html.overlay-open body {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
 html,
 body {
   background-color: var(--bg);
@@ -127,8 +133,8 @@ a {
   pointer-events: none;
   opacity: 0;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.25s ease;
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
   will-change: transform, width;
 }
 
@@ -146,8 +152,8 @@ a {
   color: var(--muted);
   background: var(--chip-bg);
   transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
 }
 
@@ -187,8 +193,8 @@ a {
   color: var(--muted);
   background: var(--chip-bg);
   transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
 }
 
@@ -232,7 +238,7 @@ a {
   gap: 20px;
   align-items: start;
   transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
@@ -290,8 +296,8 @@ a {
   border: 1px solid rgba(28, 34, 48, 0.06);
   box-shadow: 0 2px 8px rgba(28, 34, 48, 0.04);
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.45s ease;
+    box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease;
   will-change: transform;
   cursor: pointer;
   display: flex;
@@ -322,6 +328,7 @@ a {
     opacity: 0;
     transform: translate3d(0, 34px, 0) scale(0.982);
   }
+
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
@@ -422,8 +429,9 @@ a {
   bottom: 0;
   z-index: 32;
   background: var(--bg);
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   display: flex;
   flex-direction: column;
   transform: translateY(36px);
@@ -431,9 +439,13 @@ a {
   visibility: hidden;
   pointer-events: none;
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0s linear 0.65s;
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.65s;
   will-change: transform, opacity;
+}
+
+.detail-drawer::-webkit-scrollbar {
+  display: none;
 }
 
 .detail-drawer.is-open {
@@ -442,8 +454,8 @@ a {
   visibility: visible;
   pointer-events: auto;
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0s linear 0s;
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
 }
 
 .detail-drawer-inner {
@@ -481,7 +493,7 @@ a {
   transform: translateY(16px);
   opacity: 0;
   transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
-              opacity 0.6s ease 0.06s;
+    opacity 0.6s ease 0.06s;
 }
 
 .detail-drawer.is-open .detail-media-wrap {
@@ -520,7 +532,7 @@ a {
   transform: translateY(20px);
   opacity: 0;
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.14s,
-              opacity 0.65s ease 0.14s;
+    opacity 0.65s ease 0.14s;
 }
 
 .detail-drawer.is-open .detail-info {
@@ -608,8 +620,9 @@ a {
   bottom: 0;
   z-index: 35;
   background: var(--bg);
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
@@ -617,8 +630,12 @@ a {
   pointer-events: none;
   box-shadow: -12px 0 36px rgba(28, 34, 48, 0.08);
   transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0s linear 1.15s;
+    visibility 0s linear 1.15s;
   will-change: transform;
+}
+
+.about-drawer::-webkit-scrollbar {
+  display: none;
 }
 
 .about-drawer.is-open {
@@ -626,7 +643,7 @@ a {
   visibility: visible;
   pointer-events: auto;
   transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0s linear 0s;
+    visibility 0s linear 0s;
 }
 
 .about-drawer-inner {
@@ -759,12 +776,8 @@ a {
 
 @media (max-width: 768px) {
   :root {
-    --header-h: 75px;
-    --side-pad: 20px;
-  }
-
-  .pc-filters {
-    display: none;
+    --header-h: 72px;
+    --side-pad: 16px;
   }
 
   .mobile-br {
@@ -772,16 +785,44 @@ a {
   }
 
   .header-inner {
-    grid-template-columns: 1fr auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 var(--side-pad);
+  }
+
+  .logo-btn {
+    flex-shrink: 0;
+  }
+
+  .pc-filters {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .pc-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pc-filters .filter-pill {
+    padding: 6px 10px;
+    font-size: 11px;
+    flex-shrink: 0;
   }
 
   .header-right {
-    grid-column: 2;
+    flex-shrink: 0;
   }
 
   .logo-img {
-    width: 36px;
-    height: 40px;
+    width: 34px;
+    height: 38px;
   }
 
   .view-section {
