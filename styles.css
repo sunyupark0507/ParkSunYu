@@ -22,14 +22,19 @@
 }
 
 html {
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 html.overlay-open,
 html.overlay-open body {
   overflow: hidden;
-  scrollbar-gutter: auto;
 }
 
 html,
