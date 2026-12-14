@@ -442,10 +442,20 @@ const FALLBACK_CROPS = [
 
 const state = {
   works: [],
+  shuffledAll: null,
   category: "All",
   view: "work", // "work" | "detail" | "about"
   activeWorkId: null,
 };
+
+function shuffleCopy(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 const els = {
   logoBtn: document.getElementById("logoBtn"),
@@ -464,8 +474,6 @@ const els = {
   detailTools: document.getElementById("detailTools"),
   detailDesc: document.getElementById("detailDesc"),
   detailIgLink: document.getElementById("detailIgLink"),
-  prevWorkBtn: document.getElementById("prevWorkBtn"),
-  nextWorkBtn: document.getElementById("nextWorkBtn"),
   toast: document.getElementById("toast"),
 };
 
@@ -668,9 +676,15 @@ function isMobile() {
   return window.innerWidth <= 768;
 }
 
-function getFilteredWorks() {
+function getFilteredWorks(forceReshuffle = false) {
   const cat = state.category;
-  return cat === "All" ? state.works : state.works.filter((w) => w.category === cat);
+  if (cat === "All") {
+    if (forceReshuffle || !state.shuffledAll) {
+      state.shuffledAll = shuffleCopy(state.works);
+    }
+    return state.shuffledAll;
+  }
+  return state.works.filter((w) => w.category === cat);
 }
 
 function getCategoryCounts() {
@@ -722,6 +736,9 @@ function updateActiveFilterPills() {
 
 function switchCategoryTab(nextCat) {
   state.category = nextCat;
+  if (nextCat === "All") {
+    getFilteredWorks(true);
+  }
   updateActiveFilterPills();
 
   const grid = els.galleryGrid;
@@ -1049,14 +1066,6 @@ function openDetail(workId) {
   }
 }
 
-function stepDetail(delta) {
-  const list = getFilteredWorks();
-  const idx = list.findIndex((w) => w.id === state.activeWorkId);
-  if (idx === -1 || list.length === 0) return;
-  const nextIdx = (idx + delta + list.length) % list.length;
-  openDetail(list[nextIdx].id);
-}
-
 let toastTimer = null;
 function showToast(msg) {
   els.toast.textContent = msg;
@@ -1071,9 +1080,6 @@ els.logoBtn.addEventListener("click", () => {
 });
 
 els.closeViewBtn.addEventListener("click", openWorkView);
-
-els.prevWorkBtn.addEventListener("click", () => stepDetail(-1));
-els.nextWorkBtn.addEventListener("click", () => stepDetail(1));
 
 document.querySelectorAll("[data-copy-email]").forEach((btn) => {
   btn.addEventListener("click", async () => {
@@ -1090,10 +1096,6 @@ document.querySelectorAll("[data-copy-email]").forEach((btn) => {
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.view !== "work") {
     openWorkView();
-  } else if (state.view === "detail" && e.key === "ArrowLeft") {
-    stepDetail(-1);
-  } else if (state.view === "detail" && e.key === "ArrowRight") {
-    stepDetail(1);
   }
 });
 
