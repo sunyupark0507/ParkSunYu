@@ -442,19 +442,49 @@ const FALLBACK_CROPS = [
 
 const state = {
   works: [],
-  shuffledAll: null,
   category: "All",
   view: "work", // "work" | "detail" | "about"
   activeWorkId: null,
 };
 
-function shuffleCopy(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+function buildChronologicalMixedWorks(list) {
+  // Group by year descending, then interleave categories (Assignment, Personal, Photo) within each year
+  const byYear = new Map();
+  for (const work of list) {
+    const y = work.sortYear || 0;
+    if (!byYear.has(y)) byYear.set(y, []);
+    byYear.get(y).push(work);
   }
-  return copy;
+
+  const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+  const result = [];
+  const catOrder = ["Assignment", "Personal", "Photo"];
+
+  for (const y of years) {
+    const yearItems = byYear.get(y);
+    const buckets = catOrder
+      .map((cat) =>
+        yearItems
+          .filter((w) => w.category === cat)
+          .sort((a, b) => {
+            if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+            return a.order - b.order;
+          })
+      )
+      .filter((b) => b.length > 0);
+
+    let added = true;
+    while (added) {
+      added = false;
+      for (const bucket of buckets) {
+        if (bucket.length > 0) {
+          result.push(bucket.shift());
+          added = true;
+        }
+      }
+    }
+  }
+  return result;
 }
 
 const els = {
@@ -676,15 +706,9 @@ function isMobile() {
   return window.innerWidth <= 768;
 }
 
-function getFilteredWorks(forceReshuffle = false) {
+function getFilteredWorks() {
   const cat = state.category;
-  if (cat === "All") {
-    if (forceReshuffle || !state.shuffledAll) {
-      state.shuffledAll = shuffleCopy(state.works);
-    }
-    return state.shuffledAll;
-  }
-  return state.works.filter((w) => w.category === cat);
+  return cat === "All" ? state.works : state.works.filter((w) => w.category === cat);
 }
 
 function getCategoryCounts() {
@@ -736,9 +760,6 @@ function updateActiveFilterPills() {
 
 function switchCategoryTab(nextCat) {
   state.category = nextCat;
-  if (nextCat === "All") {
-    getFilteredWorks(true);
-  }
   updateActiveFilterPills();
 
   const grid = els.galleryGrid;
@@ -974,7 +995,7 @@ function updateChrome() {
   els.pcFilters.classList.toggle("hidden", !inWork);
   els.closeViewBtn.classList.toggle("hidden", inWork);
   if (els.headerRight) {
-    els.headerRight.classList.toggle("hidden", inWork && isMobile());
+    els.headerRight.classList.toggle("hidden", inWork);
   }
 
   if (inWork) requestAnimationFrame(() => updateFilterIndicator(true));
@@ -1130,12 +1151,7 @@ async function init() {
       : rawList;
 
     const enriched = filteredRaw.map((item, idx) => enrichWork(item, idx, figmaCropsMap || {}));
-    enriched.sort((a, b) => {
-      if (b.sortYear !== a.sortYear) return b.sortYear - a.sortYear;
-      if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
-      return a.order - b.order;
-    });
-    state.works = enriched;
+    state.works = buildChronologicalMixedWorks(enriched);
     renderFilters();
     renderGallery();
     updateChrome();
