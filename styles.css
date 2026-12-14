@@ -520,6 +520,15 @@ canvas {
   background: #14171f;
 }
 
+.detail-media-wrap video:fullscreen,
+.detail-media-wrap video:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  background: #000000;
+}
+
 .detail-media-wrap.is-transparent {
   background: transparent;
 }

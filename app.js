@@ -1164,6 +1164,27 @@ document.addEventListener("dragstart", (e) => {
   }
 });
 
+// Auto-orient mobile fullscreen videos: landscape for horizontal videos, portrait for vertical videos
+function syncFullscreenVideoOrientation() {
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!screen.orientation || typeof screen.orientation.lock !== "function") return;
+
+  if (fsEl) {
+    const vid = fsEl.tagName === "VIDEO" ? fsEl : fsEl.querySelector && fsEl.querySelector("video");
+    if (vid && vid.videoWidth > 0 && vid.videoHeight > 0) {
+      const targetOrient = vid.videoWidth > vid.videoHeight ? "landscape" : "portrait";
+      screen.orientation.lock(targetOrient).catch(() => {});
+    }
+  } else if (typeof screen.orientation.unlock === "function") {
+    try {
+      screen.orientation.unlock();
+    } catch {}
+  }
+}
+
+document.addEventListener("fullscreenchange", syncFullscreenVideoOrientation);
+document.addEventListener("webkitfullscreenchange", syncFullscreenVideoOrientation);
+
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.view !== "work") {
     openWorkView();
