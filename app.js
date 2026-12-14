@@ -609,6 +609,36 @@ const THUMB_OVERRIDES = {
     zoom: 1.0,
     origin: "50% 50%",
   },
+  "학교 작업 모음/Parksunyu_Micro_Cosmos편집본.mp4": {
+    src: "assets/posters/Parksunyu_Micro_Cosmos편집본.jpg",
+    ar: "338 / 191",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "풍경사진이나 영상/20240806_213520.mp4": {
+    src: "assets/posters/20240806_213520.jpg",
+    ar: "338 / 260",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "풍경사진이나 영상/20241228_194117.mp4": {
+    src: "assets/posters/20241228_194117.jpg",
+    ar: "338 / 260",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "풍경사진이나 영상/20260104_085349.mp4": {
+    src: "assets/posters/20260104_085349.jpg",
+    ar: "338 / 260",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
+  "풍경사진이나 영상/20260523_205948.mp4": {
+    src: "assets/posters/20260523_205948.jpg",
+    ar: "338 / 260",
+    zoom: 1.0,
+    origin: "50% 50%",
+  },
 };
 
 function extractSortTime(filename, yearStr) {
@@ -674,13 +704,14 @@ function enrichWork(raw, idx, figmaCropsMap) {
 
   const overrideSrc = TRANSPARENT_OVERRIDES[raw.src] || null;
   const thumbOverride = THUMB_OVERRIDES[raw.src] || null;
+  const autoThumbSrc = !thumbOverride && !overrideSrc && window.THUMBS_MAP ? window.THUMBS_MAP[raw.src] : null;
   const year = figmaEntry?.year || preset?.year || (raw.file.match(/202[0-6]/)?.[0] || "2025");
 
   return {
     id: `w-${idx}`,
     ...raw,
     displaySrc: overrideSrc || raw.src,
-    thumbSrc: thumbOverride ? thumbOverride.src : (overrideSrc || raw.src),
+    thumbSrc: thumbOverride ? thumbOverride.src : (autoThumbSrc || overrideSrc || raw.src),
     hasCustomThumb: Boolean(thumbOverride),
     isTransparent: Boolean(overrideSrc),
     title,
@@ -1049,12 +1080,12 @@ function populateDetailContent(work) {
   els.detailMediaWrap.classList.toggle("is-transparent", Boolean(work.isTransparent));
   if (work.detailVideo) {
     const encodedVid = work.detailVideo.split("/").map(encodeURIComponent).join("/");
-    els.detailMediaWrap.innerHTML = `<video src="${encodedVid}" poster="${encodedSrc}" controls autoplay muted loop playsinline></video>`;
+    els.detailMediaWrap.innerHTML = `<video src="${encodedVid}" poster="${encodedSrc}" controls controlsList="nodownload noplaybackrate" disablePictureInPicture autoplay muted loop playsinline></video>`;
   } else if (work.type === "video") {
     const posterAttr = encodedThumb ? ` poster="${encodedThumb}"` : "";
-    els.detailMediaWrap.innerHTML = `<video src="${encodedSrc}"${posterAttr} controls autoplay muted loop playsinline></video>`;
+    els.detailMediaWrap.innerHTML = `<video src="${encodedSrc}"${posterAttr} controls controlsList="nodownload noplaybackrate" disablePictureInPicture autoplay muted loop playsinline></video>`;
   } else {
-    els.detailMediaWrap.innerHTML = `<img src="${encodedSrc}" alt="${work.title}" />`;
+    els.detailMediaWrap.innerHTML = `<img src="${encodedSrc}" alt="${work.title}" draggable="false" />`;
   }
 
   els.detailEyebrow.textContent = `${work.category} · ${work.year}`;
@@ -1112,6 +1143,25 @@ document.querySelectorAll("[data-copy-email]").forEach((btn) => {
       window.location.href = `mailto:${email}`;
     }
   });
+});
+
+// Protect artwork images and videos from casual right-click / drag saving
+function isProtectedMediaTarget(target) {
+  if (!target) return false;
+  if (target.tagName === "IMG" || target.tagName === "VIDEO" || target.tagName === "CANVAS") return true;
+  return Boolean(target.closest && target.closest(".thumb-box, .detail-media-wrap, .about-profile-wrap"));
+}
+
+document.addEventListener("contextmenu", (e) => {
+  if (isProtectedMediaTarget(e.target)) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("dragstart", (e) => {
+  if (isProtectedMediaTarget(e.target)) {
+    e.preventDefault();
+  }
 });
 
 window.addEventListener("keydown", (e) => {
