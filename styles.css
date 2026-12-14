@@ -563,12 +563,14 @@ a {
 .meta-pill {
   display: inline-flex;
   align-items: center;
-  padding: 5px 13px;
-  border-radius: var(--radius-pill);
-  background: var(--cobalt-tint);
-  color: var(--cobalt);
-  font-size: 12px;
-  font-weight: 500;
+  padding: 0 0 5px;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1.5px solid var(--text);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .meta-value {
@@ -582,14 +584,16 @@ a {
 .meta-link {
   font-size: 15px;
   font-weight: 500;
-  color: var(--cobalt);
-  transition: opacity 0.2s ease;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: rgba(28, 34, 48, 0.28);
+  text-underline-offset: 4px;
+  transition: opacity 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .meta-link:hover {
   opacity: 0.72;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-color: var(--text);
 }
 
 .meta-links-group {
@@ -859,8 +863,8 @@ a {
   }
 
   .meta-pill {
-    font-size: 11px;
-    padding: 5px 11px;
+    font-size: 10px;
+    padding: 0 0 4px;
   }
 
   .meta-value,
