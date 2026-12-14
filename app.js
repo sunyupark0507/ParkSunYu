@@ -1159,9 +1159,11 @@ document.addEventListener("contextmenu", (e) => {
 });
 
 document.addEventListener("dragstart", (e) => {
-  if (isProtectedMediaTarget(e.target)) {
-    e.preventDefault();
-  }
+  e.preventDefault();
+});
+
+document.addEventListener("selectstart", (e) => {
+  e.preventDefault();
 });
 
 // Auto-orient mobile fullscreen videos: landscape for horizontal videos, portrait for vertical videos
