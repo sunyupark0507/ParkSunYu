@@ -11,7 +11,7 @@
   --max-w: 1420px;
   --side-pad: 24px;
   --header-h: 100px;
-  --radius-card: 14px;
+  --radius-card: 4px;
   --radius-pill: 999px;
 }
 
@@ -495,9 +495,9 @@ canvas {
 
 .detail-media-wrap {
   width: 100%;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #eceae4;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
